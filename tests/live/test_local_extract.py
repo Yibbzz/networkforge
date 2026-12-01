@@ -11,7 +11,9 @@ live and Geofabrik updates daily, so a day of edits can make a few rows
 differ: up to 1% may (MAX_CHANGED_ROWS); the rest must match exactly.
 
 Geofabrik's "-latest" link sometimes 404s while the dated files are
-fine, so the download falls back to the newest dated extract.
+fine, so the download falls back to the newest dated extract. When
+Geofabrik can't be reached at all, or only answers 5xx, the tests are
+skipped, as the other tests on its extracts are.
 """
 
 import datetime
@@ -38,14 +40,19 @@ def extract(tmp_path_factory):
     today = datetime.datetime.now(datetime.UTC).date()
     days = [today - datetime.timedelta(days=back) for back in range(DATED_EXTRACTS_TRIED)]
     failures = []
+    down = True  # no answer but outages so far
     for stamp in ["latest", *(f"{day:%y%m%d}" for day in days)]:
         url = EXTRACT_URL.format(stamp=stamp)
         try:
             urllib.request.urlretrieve(url, path)
         except urllib.error.URLError as exc:
             failures.append(f"{url}: {exc}")
+            if isinstance(exc, urllib.error.HTTPError) and exc.code < 500:
+                down = False
         else:
             return path
+    if down:
+        pytest.skip("Geofabrik unavailable:\n" + "\n".join(failures))
     pytest.fail("No Isle of Man extract could be downloaded:\n" + "\n".join(failures))
 
 
