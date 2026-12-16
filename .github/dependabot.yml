@@ -12,6 +12,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # Pinned to the Valhalla the QGIS Network Analyst plugin runs; moved by hand, with the traffic extra
+      - dependency-name: "pyvalhalla"
     groups:
       python:
         patterns: ["*"]
@@ -19,6 +22,10 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # The engine runs on Python 3.12 (the plugin installs 3.12): only patch updates of the base image
+      - dependency-name: "python"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
       docker:
         patterns: ["*"]
