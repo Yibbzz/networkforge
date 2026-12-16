@@ -8,6 +8,15 @@ a breaking change means a new major version.
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-16
+
+### Changed
+- OSMnx 2.2 is allowed (the cap is now below 2.3); tested with 2.2.0.
+- Tested with, and locked to, newer dependencies: geopandas 1.2.1,
+  shapely 2.2.0, pandas 3.1.2, numpy 2.5.5, networkx 3.7,
+  scikit-learn 1.10.0, osmium 4.4.0, certifi and urllib3.
+- The extract tests are skipped, not failed, when Geofabrik is down.
+
 ## [1.4.2] - 2026-11-15
 
 ### Fixed
